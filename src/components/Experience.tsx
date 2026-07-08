@@ -1,138 +1,203 @@
-import { SectionShell, SectionHeading } from "@/components/ui/section-shell"
-import { SpotlightCard } from "@/components/ui/spotlight-card"
-import { Badge } from "@/components/ui/badge"
-import { Calendar, MapPin, Building2 } from "lucide-react"
-import { motion } from "framer-motion"
+import { motion, useReducedMotion } from 'framer-motion'
+import { Calendar, MapPin, Building2 } from 'lucide-react'
+import { Tag } from '@/components/ui/Tag'
 
-const experiences = [
+const EXPERIENCES = [
   {
-    title: "Senior Product Engineer",
-    company: "Cakewalk Information Technologies LLC",
-    location: "Dubai, UAE",
-    period: "Sep 2021 - Present",
-    type: "Full-time",
+    title: 'Senior Product Engineer',
+    company: 'Cakewalk Information Technologies LLC',
+    location: 'Dubai, UAE',
+    period: 'Sep 2021 — Present',
+    type: 'Full-time',
     achievements: [
-      "Integrated 5+ payment gateways on a platform doing 10K–100K txns/day with webhooks, retry logic & reconciliation — lifting successful conversions by 82%",
-      "Optimised 4.2M+ record transaction tables with compound indexes, cutting query latency ~80% and eliminating timeout errors",
-      "Built dynamic RabbitMQ queue provisioning with vhost isolation and migrated real-time exports from WebSocket to SSE, hardening broker security",
-      "Developed EMQX MQTT broker integration (MQTTS + WSS) on the Bun runtime with auto-reconnect for resilient real-time delivery",
-      "Architected Express→NestJS (Fastify) migration and a Yarn Workspaces monorepo unifying 5+ codebases — cutting deployment friction 17%",
-      "Set up OpenTelemetry distributed tracing to Grafana Cloud Tempo with <5ms overhead, and a multi-cloud benchmarking service informing a 30% infra cost cut",
-      "Built browser-based VoIP dialer (JWT, E.164) and memoized per-request auth via WeakMap — cutting auth overhead ~97% on hot routes",
-      "Mentored junior engineers, drove coding standards, and refined acceptance criteria with QA for predictable releases",
+      'Integrated 5+ payment gateways on a platform doing 10K–100K txns/day with webhooks, retry logic & reconciliation — lifting successful conversions by 82%',
+      'Optimised 4.2M+ record transaction tables with compound indexes, cutting query latency ~80% and eliminating timeout errors',
+      'Built dynamic RabbitMQ queue provisioning with vhost isolation and migrated real-time exports from WebSocket to SSE, hardening broker security',
+      'Developed EMQX MQTT broker integration (MQTTS + WSS) on the Bun runtime with auto-reconnect for resilient real-time delivery',
+      'Architected Express→NestJS (Fastify) migration and a Yarn Workspaces monorepo unifying 5+ codebases — cutting deployment friction 17%',
+      'Set up OpenTelemetry distributed tracing to Grafana Cloud Tempo with <5ms overhead, and a multi-cloud benchmarking service informing a 30% infra cost cut',
+      'Built browser-based VoIP dialer (JWT, E.164) and memoized per-request auth via WeakMap — cutting auth overhead ~97% on hot routes',
+      'Mentored junior engineers, drove coding standards, and refined acceptance criteria with QA for predictable releases',
     ],
-    technologies: ["TypeScript", "Node.js", "NestJS", "React", "Remix", "Redis", "RabbitMQ", "PostgreSQL", "MQTT", "OpenTelemetry", "Bun"],
+    technologies: ['TypeScript', 'Node.js', 'NestJS', 'React', 'Remix', 'Redis', 'RabbitMQ', 'PostgreSQL', 'MQTT', 'OpenTelemetry', 'Bun'],
   },
   {
-    title: "Smart TV Engineer (BBC TAL)",
-    company: "Bufferzero Consultancy",
-    location: "Bengaluru, India",
-    period: "Jan 2021 - Apr 2021",
-    type: "Contract",
+    title: 'Smart TV Engineer (BBC TAL)',
+    company: 'Bufferzero Consultancy',
+    location: 'Bengaluru, India',
+    period: 'Jan 2021 — Apr 2021',
+    type: 'Contract',
     achievements: [
-      "Developed Sony LIV Smart TV app features using the BBC Television Application Layer (TAL) framework across Samsung Tizen OS and LG WebOS",
-      "Built and tested TV-optimised UI components, navigation flows, and remote-control input handling for consistent cross-device UX",
-      "Operated within a multi-vendor delivery chain (Bufferzero → Logituit → Tata ELXSI → Sony LIV) under enterprise delivery constraints",
+      'Developed Sony LIV Smart TV app features using the BBC Television Application Layer (TAL) framework across Samsung Tizen OS and LG WebOS',
+      'Built and tested TV-optimised UI components, navigation flows, and remote-control input handling for consistent cross-device UX',
+      'Operated within a multi-vendor delivery chain (Bufferzero → Logituit → Tata ELXSI → Sony LIV) under enterprise delivery constraints',
     ],
-    technologies: ["BBC TAL", "Tizen OS", "WebOS", "JavaScript", "Smart TV"],
+    technologies: ['BBC TAL', 'Tizen OS', 'WebOS', 'JavaScript', 'Smart TV'],
   },
   {
-    title: "Project Manager",
-    company: "ODKART Pvt Ltd",
-    location: "Bhubaneswar, India",
-    period: "Jul 2020 - Sep 2020",
-    type: "Full-time",
+    title: 'Project Manager',
+    company: 'ODKART Pvt Ltd',
+    location: 'Bhubaneswar, India',
+    period: 'Jul 2020 — Sep 2020',
+    type: 'Full-time',
     achievements: [
-      "Directed a remote engineering team to build and ship an HR Windows application in C#, owning the engineering and content roadmap end-to-end",
-      "Launched acquisition campaigns across Google, Facebook & LinkedIn Ads with email and WhatsApp outreach — increasing qualified leads by 33%",
-      "Produced marketing collateral and UI assets in Figma and Canva, saving the team 2 hours/week in design throughput",
+      'Directed a remote engineering team to build and ship an HR Windows application in C#, owning the engineering and content roadmap end-to-end',
+      'Launched acquisition campaigns across Google, Facebook & LinkedIn Ads with email and WhatsApp outreach — increasing qualified leads by 33%',
+      'Produced marketing collateral and UI assets in Figma and Canva, saving the team 2 hours/week in design throughput',
     ],
-    technologies: ["C#", "Google Ads", "Facebook Ads", "LinkedIn Ads", "MailChimp", "Figma", "Canva"],
+    technologies: ['C#', 'Google Ads', 'Facebook Ads', 'LinkedIn Ads', 'MailChimp', 'Figma', 'Canva'],
   },
   {
-    title: "Full Stack Engineer (Flutter)",
-    company: "Higgle.io",
-    location: "Bengaluru, India",
-    period: "Mar 2020 - May 2020",
-    type: "Full-time",
+    title: 'Full Stack Engineer (Flutter)',
+    company: 'Higgle.io',
+    location: 'Bengaluru, India',
+    period: 'Mar 2020 — May 2020',
+    type: 'Full-time',
     achievements: [
-      "Designed responsive Flutter UIs for a food-networking app, implementing MobX, Bloc & Redux with GraphQL data flows — reducing render issues by 12%",
-      "Boosted user engagement by 5% through close product collaboration on UI behaviour refinements across multiple device sizes",
+      'Designed responsive Flutter UIs for a food-networking app, implementing MobX, Bloc & Redux with GraphQL data flows — reducing render issues by 12%',
+      'Boosted user engagement by 5% through close product collaboration on UI behaviour refinements across multiple device sizes',
     ],
-    technologies: ["Flutter", "GraphQL", "MobX", "Bloc", "Redux", "Mobile"],
+    technologies: ['Flutter', 'GraphQL', 'MobX', 'Bloc', 'Redux', 'Mobile'],
   },
 ]
 
+const item = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+}
+const list = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.08 } },
+}
+
 export function Experience() {
+  const reduced = useReducedMotion()
+  const vp = reduced ? undefined : { once: true, margin: '-60px' as const }
+
   return (
-    <SectionShell id="experience">
-      <SectionHeading
-        eyebrow="Experience"
-        title="A track record of shipping"
-        subtitle="6+ years across startups and enterprise — from food-tech and Smart TV in Bengaluru to a B2B iGaming platform in Dubai."
-      />
+    <section id="experience" aria-labelledby="experience-heading">
+      <hr className="section-divider" />
 
-      <div className="relative mx-auto max-w-3xl">
-        {/* Timeline spine — centered on the nodes at x = 1.25rem */}
-        <div className="absolute left-5 top-3 bottom-3 w-px -translate-x-1/2 bg-gradient-to-b from-primary via-violet/60 to-transparent" />
+      <div className="px-4 sm:px-6 lg:px-10 xl:px-14 py-[72px]">
 
-        <div className="space-y-10">
-          {experiences.map((exp, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
-              viewport={{ once: true, margin: "-80px" }}
-              className="relative pl-14"
-            >
-              {/* Node — centered on the spine at x = 1.25rem */}
-              <span className="absolute left-5 top-3 z-10 flex h-4 w-4 -translate-x-1/2 items-center justify-center">
-                <span className="absolute h-4 w-4 animate-ping rounded-full bg-primary/40" />
-                <span className="relative h-3 w-3 rounded-full bg-primary ring-4 ring-background" />
-              </span>
+        <motion.div
+          initial={reduced ? false : { opacity: 0 }}
+          whileInView={reduced ? undefined : { opacity: 1 }}
+          viewport={vp}
+          transition={{ duration: 0.5 }}
+          className="mb-2"
+        >
+          <span className="eyebrow">Experience</span>
+        </motion.div>
 
-              <SpotlightCard className="p-6 text-left">
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <Badge className="border-0 bg-primary/15 text-primary">{exp.type}</Badge>
-                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <Calendar className="h-3.5 w-3.5" /> {exp.period}
-                  </span>
-                </div>
-                <h3 className="text-lg font-semibold">{exp.title}</h3>
-                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                  <span className="inline-flex items-center gap-1">
-                    <Building2 className="h-4 w-4" /> {exp.company}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-4 w-4" /> {exp.location}
-                  </span>
-                </div>
+        <motion.h2
+          id="experience-heading"
+          initial={reduced ? false : { opacity: 0, y: 12 }}
+          whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+          viewport={vp}
+          transition={{ duration: 0.5 }}
+          className="font-serif font-normal mb-4"
+          style={{ fontSize: 'clamp(26px, 3.5vw, 40px)', color: 'var(--c-text-1)' }}
+        >
+          A track record of shipping
+        </motion.h2>
 
-                <ul className="mt-4 space-y-2">
-                  {exp.achievements.map((a, i) => (
-                    <li key={i} className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-gradient-to-r from-primary to-violet" />
-                      <span className="text-sm leading-relaxed text-muted-foreground">{a}</span>
-                    </li>
-                  ))}
-                </ul>
+        <motion.p
+          initial={reduced ? false : { opacity: 0, y: 8 }}
+          whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+          viewport={vp}
+          transition={{ duration: 0.5, delay: 0.05 }}
+          className="mb-12 text-sm sm:text-base leading-relaxed max-w-[560px]"
+          style={{ color: 'var(--c-text-2)' }}
+        >
+          6+ years across startups and enterprise — from food-tech and Smart TV in Bengaluru to a B2B iGaming and fintech platform in Dubai.
+        </motion.p>
 
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {exp.technologies.map((tech) => (
+        <motion.div
+          variants={reduced ? undefined : list}
+          initial={reduced ? false : 'hidden'}
+          whileInView={reduced ? undefined : 'visible'}
+          viewport={vp}
+          className="relative mx-auto max-w-[720px]"
+        >
+          {/* Timeline spine */}
+          <div
+            aria-hidden="true"
+            className="absolute top-2 bottom-2 w-px"
+            style={{ left: '5px', background: 'var(--c-border)' }}
+          />
+
+          <div className="space-y-6">
+            {EXPERIENCES.map(exp => (
+              <motion.div key={exp.company + exp.period} variants={reduced ? undefined : item} className="relative pl-8">
+                {/* Node */}
+                <span
+                  aria-hidden="true"
+                  className="absolute top-2 h-[10px] w-[10px] rounded-full"
+                  style={{ left: '0px', background: 'var(--c-accent)', boxShadow: '0 0 0 3px var(--c-base)' }}
+                />
+
+                <div
+                  style={{
+                    border: '1px solid var(--c-border)',
+                    borderRadius: '6px',
+                    padding: '20px 22px',
+                    background: 'var(--c-surface)',
+                    transition: 'border-color 200ms ease',
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--c-muted)')}
+                  onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--c-border)')}
+                >
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
                     <span
-                      key={tech}
-                      className="rounded-md border border-border bg-secondary/70 px-2 py-0.5 text-xs text-muted-foreground"
+                      className="font-mono text-[10px] uppercase tracking-widest border px-2 py-0.5 rounded-[4px]"
+                      style={{ color: 'var(--c-text-2)', borderColor: 'var(--c-border)' }}
                     >
-                      {tech}
+                      {exp.type}
                     </span>
-                  ))}
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px]" style={{ color: 'var(--c-text-3)' }}>
+                      <Calendar size={12} strokeWidth={1.5} /> {exp.period}
+                    </span>
+                  </div>
+
+                  <h3 className="font-serif leading-snug mb-1" style={{ fontSize: '18px', color: 'var(--c-text-1)' }}>
+                    {exp.title}
+                  </h3>
+
+                  <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px]" style={{ color: 'var(--c-text-3)' }}>
+                    <span className="inline-flex items-center gap-1">
+                      <Building2 size={12} strokeWidth={1.5} /> {exp.company}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin size={12} strokeWidth={1.5} /> {exp.location}
+                    </span>
+                  </div>
+
+                  <ul className="mb-4 space-y-1.5">
+                    {exp.achievements.map((a, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="mt-[7px] h-1 w-1 flex-shrink-0 rounded-full"
+                          style={{ background: 'var(--c-accent)' }}
+                        />
+                        <span className="text-[13px] leading-relaxed" style={{ color: 'var(--c-text-2)' }}>
+                          {a}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {exp.technologies.map(tech => <Tag key={tech}>{tech}</Tag>)}
+                  </div>
                 </div>
-              </SpotlightCard>
-            </motion.div>
-          ))}
-        </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
       </div>
-    </SectionShell>
+    </section>
   )
 }

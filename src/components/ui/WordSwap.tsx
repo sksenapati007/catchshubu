@@ -18,8 +18,8 @@ export function WordSwap() {
       setTimeout(() => {
         setIndex(i => (i + 1) % WORDS.length)
         setPhase('enter')
-        setTimeout(() => setPhase('idle'), 360)
-      }, 350)
+        setTimeout(() => setPhase('idle'), 230)
+      }, 220)
     }, INTERVAL)
 
     return () => clearInterval(timer)
@@ -27,9 +27,9 @@ export function WordSwap() {
 
   const animStyle: React.CSSProperties =
     phase === 'exit'
-      ? { animation: 'word-exit 350ms cubic-bezier(0.76,0,0.24,1) forwards' }
+      ? { animation: 'word-exit 220ms cubic-bezier(0.76,0,0.24,1) forwards' }
       : phase === 'enter'
-      ? { animation: 'word-enter 350ms cubic-bezier(0.76,0,0.24,1) forwards' }
+      ? { animation: 'word-enter 220ms cubic-bezier(0.76,0,0.24,1) forwards' }
       : {}
 
   return (

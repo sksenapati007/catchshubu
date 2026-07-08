@@ -41,12 +41,36 @@ const WORDS = [
 ]
 
 // Minimum splash duration (milliseconds)
-const MIN_DISPLAY_MS = 12000
+const MIN_DISPLAY_MS = 2500
+// Wall-clock safety net — fires even if rAF is throttled (e.g. backgrounded tab),
+// so the loader can never get stuck showing forever.
+const FALLBACK_EXIT_MS = MIN_DISPLAY_MS + 2000
 
 export function PageLoader() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [exiting, setExiting] = useState(false)
   const [gone, setGone] = useState(false)
+  const [showHint, setShowHint] = useState(false)
+  const exitStartedRef = useRef(false)
+
+  const triggerExit = () => {
+    if (exitStartedRef.current) return
+    exitStartedRef.current = true
+    setExiting(true)
+    setTimeout(() => setGone(true), 700)
+  }
+
+  useEffect(() => {
+    const hintTimer = setTimeout(() => setShowHint(true), 900)
+    const fallback = setTimeout(triggerExit, FALLBACK_EXIT_MS)
+    const onKeyDown = () => triggerExit()
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      clearTimeout(hintTimer)
+      clearTimeout(fallback)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -85,7 +109,6 @@ export function PageLoader() {
     }))
 
     let raf: number
-    let exitStarted = false
     const startTime = Date.now()
 
     const draw = () => {
@@ -109,12 +132,10 @@ export function PageLoader() {
         state[i].y += speed
 
         // Exit only after MIN_DISPLAY_MS AND once a lead char reaches the bottom
-        if (state[i].y >= H && !exitStarted) {
+        if (state[i].y >= H && !exitStartedRef.current) {
           const elapsed = Date.now() - startTime
           if (elapsed >= MIN_DISPLAY_MS) {
-            exitStarted = true
-            setExiting(true)
-            setTimeout(() => setGone(true), 800)
+            triggerExit()
           }
         }
 
@@ -148,12 +169,10 @@ export function PageLoader() {
     <motion.div
       animate={{ opacity: exiting ? 0 : 1 }}
       transition={{ duration: 0.7, ease: 'easeInOut' }}
-      onClick={() => {
-        if (!exiting) {
-          setExiting(true)
-          setTimeout(() => setGone(true), 700)
-        }
-      }}
+      onClick={triggerExit}
+      role="button"
+      tabIndex={0}
+      aria-label="Skip intro animation"
       style={{
         position:      'fixed',
         inset:         0,
@@ -162,12 +181,30 @@ export function PageLoader() {
         cursor:        'pointer',
         pointerEvents: exiting ? 'none' : 'auto',
       }}
-      title="Click to skip"
+      title="Click or press any key to skip"
     >
       <canvas
         ref={canvasRef}
         style={{ display: 'block', position: 'absolute', inset: 0 }}
       />
+      <motion.span
+        aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: showHint ? 1 : 0 }}
+        transition={{ duration: 0.6 }}
+        style={{
+          position: 'absolute',
+          bottom: '24px',
+          right: '24px',
+          fontFamily: '"JetBrains Mono", monospace',
+          fontSize: '11px',
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          color: 'rgba(212,255,64,0.6)',
+        }}
+      >
+        click or press any key to skip
+      </motion.span>
     </motion.div>
   )
 }

@@ -1,7 +1,20 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Mail, Linkedin, Github, FileText, Instagram } from 'lucide-react'
+import { Mail, Linkedin, Github, FileText, Instagram, Download } from 'lucide-react'
 
 const CONTACT_LINKS = [
+  {
+    label: 'Resume',
+    handle: 'Download PDF',
+    href: '/resume.pdf',
+    Icon: Download,
+  },
+  {
+    label: 'Writing',
+    handle: 'catchshubu.substack.com',
+    href: 'https://catchshubu.substack.com',
+    Icon: FileText,
+    accent: true,
+  },
   {
     label: 'Email',
     handle: 'catchshubu@gmail.com',
@@ -19,12 +32,6 @@ const CONTACT_LINKS = [
     handle: '@sksenapati007',
     href: 'https://github.com/sksenapati007',
     Icon: Github,
-  },
-  {
-    label: 'Substack',
-    handle: '@catchshubu',
-    href: 'https://catchshubu.substack.com',
-    Icon: FileText,
   },
   {
     label: 'Instagram',
@@ -81,9 +88,9 @@ export function Contact() {
             initial={reduced ? false : 'hidden'}
             whileInView={reduced ? undefined : 'visible'}
             viewport={vp}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6"
           >
-            {CONTACT_LINKS.map(({ label, handle, href, Icon }) => (
+            {CONTACT_LINKS.map(({ label, handle, href, Icon, accent }) => (
               <motion.a
                 key={label}
                 href={href}
@@ -92,22 +99,22 @@ export function Contact() {
                 variants={reduced ? undefined : card}
                 className="flex items-center justify-between px-4 py-4 rounded-[4px] group"
                 style={{
-                  border: '1px solid var(--c-border)',
+                  border: accent ? '1px solid var(--c-accent-20)' : '1px solid var(--c-border)',
                   textDecoration: 'none',
                   transition: 'border-color 200ms ease, background 200ms ease',
                 }}
                 onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = 'var(--c-muted)'
+                  e.currentTarget.style.borderColor = accent ? 'var(--c-accent)' : 'var(--c-muted)'
                   e.currentTarget.style.background = 'var(--c-surface)'
                 }}
                 onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = 'var(--c-border)'
+                  e.currentTarget.style.borderColor = accent ? 'var(--c-accent-20)' : 'var(--c-border)'
                   e.currentTarget.style.background = 'transparent'
                 }}
               >
                 <div className="flex items-center gap-3">
-                  <Icon size={16} style={{ color: 'var(--c-text-3)', flexShrink: 0 }} strokeWidth={1.5} />
-                  <span className="text-sm" style={{ color: 'var(--c-text-1)' }}>{label}</span>
+                  <Icon size={16} style={{ color: accent ? 'var(--c-accent)' : 'var(--c-text-3)', flexShrink: 0 }} strokeWidth={1.5} />
+                  <span className="text-sm" style={{ color: accent ? 'var(--c-accent)' : 'var(--c-text-1)' }}>{label}</span>
                 </div>
                 <span
                   className="font-mono text-[11px] ml-3 truncate"

@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback, useEffect } from 'react'
+import { useRef, useState, useCallback } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ProjectCard } from '@/components/ui/ProjectCard'
 import { DeckLink } from '@/components/ui/DeckLink'
@@ -16,38 +16,14 @@ const ALL_SLIDES: Slide[] = PROJECTS.flatMap(p =>
 
 export function Projects() {
   const scrollRef = useRef<HTMLDivElement>(null)
-  const sectionRef = useRef<HTMLDivElement>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [startX, setStartX] = useState(0)
   const [scrollLeft, setScrollLeft] = useState(0)
   const reduced = useReducedMotion()
 
-  // Phase: 'text' shows manifesto first, then transitions to 'cards'
-  const [phase, setPhase] = useState<'text' | 'cards'>(reduced ? 'cards' : 'text')
-
   // Lightbox state
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState(0)
-
-  // Transition from manifesto text → cards after 2.5s once in view
-  useEffect(() => {
-    if (reduced) return
-    const section = sectionRef.current
-    if (!section) return
-
-    let timer: ReturnType<typeof setTimeout>
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          timer = setTimeout(() => setPhase('cards'), 2500)
-          obs.disconnect()
-        }
-      },
-      { threshold: 0.3 }
-    )
-    obs.observe(section)
-    return () => { obs.disconnect(); clearTimeout(timer) }
-  }, [reduced])
 
   const onMouseDown = useCallback((e: React.MouseEvent) => {
     setIsDragging(true)
@@ -66,7 +42,7 @@ export function Projects() {
   const vp = reduced ? undefined : { once: true, margin: '-60px' as const }
 
   return (
-    <section id="projects" ref={sectionRef} aria-labelledby="projects-heading">
+    <section id="projects" aria-labelledby="projects-heading">
       <hr className="section-divider" />
 
       <div className="py-[72px]">
@@ -104,104 +80,41 @@ export function Projects() {
           </div>
         </div>
 
-        {/* Manifesto → Cards animated phase switch */}
-        <AnimatePresence mode="wait">
-          {phase === 'text' ? (
-            <motion.div
-              key="manifesto"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.5 }}
-              onClick={() => setPhase('cards')}
-              style={{
-                minHeight: '52vh',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                position: 'relative',
-                overflow: 'hidden',
-                cursor: 'pointer',
-                padding: '0 24px',
-              }}
-              title="Click to skip"
-            >
-              {/* Ambient glow — diffuse, no hard shape */}
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  width: '800px',
-                  height: '500px',
-                  background: 'radial-gradient(ellipse at center, var(--c-accent) 0%, transparent 65%)',
-                  opacity: 0.18,
-                  zIndex: 1,
-                  pointerEvents: 'none',
-                }}
-              />
-              {/* Manifesto text */}
-              <p
-                style={{
-                  fontFamily: '"JetBrains Mono", monospace',
-                  fontSize: 'clamp(22px, 4vw, 54px)',
-                  lineHeight: 1.35,
-                  color: 'var(--c-text-1)',
-                  textAlign: 'center',
-                  position: 'relative',
-                  zIndex: 2,
-                  maxWidth: '700px',
-                  letterSpacing: '-0.01em',
-                  textShadow: '0 0 60px var(--c-accent)',
-                }}
-              >
-                i write systems<br />
-                that hold at scale.<br />
-                i ship code where<br />
-                failure is not<br />
-                an option.
-              </p>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="cards"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              {/* Hint text */}
-              <div className="px-4 sm:px-6 lg:px-10 xl:px-14 mb-4 flex justify-end">
-                <span className="eyebrow hidden sm:block">drag to explore →</span>
-              </div>
+        <motion.div
+          initial={reduced ? false : { opacity: 0, y: 24 }}
+          whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+          viewport={vp}
+          transition={{ duration: 0.5 }}
+        >
+          {/* Hint text */}
+          <div className="px-4 sm:px-6 lg:px-10 xl:px-14 mb-4 flex justify-end">
+            <span className="eyebrow hidden sm:block">drag to explore →</span>
+          </div>
 
-              {/* Horizontal scroll */}
-              <div
-                ref={scrollRef}
-                role="list"
-                aria-label="Projects"
-                className="no-scrollbar flex gap-4 sm:gap-5 overflow-x-auto px-4 sm:px-6 lg:px-10 xl:px-14 cursor-grab active:cursor-grabbing select-none max-sm:snap-x max-sm:snap-mandatory"
-                style={{ paddingBottom: '4px', WebkitOverflowScrolling: 'touch' }}
-                onMouseDown={onMouseDown}
-                onMouseLeave={onMouseLeave}
-                onMouseUp={onMouseUp}
-                onMouseMove={onMouseMove}
-                onKeyDown={e => {
-                  if (!scrollRef.current) return
-                  if (e.key === 'ArrowLeft')  { e.preventDefault(); scrollRef.current.scrollLeft -= 320 }
-                  if (e.key === 'ArrowRight') { e.preventDefault(); scrollRef.current.scrollLeft += 320 }
-                }}
-                tabIndex={0}
-              >
-                {PROJECTS.map(project => (
-                  <ProjectCard key={project.id} project={project} />
-                ))}
-                <div className="flex-shrink-0 w-4" aria-hidden="true" />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          {/* Horizontal scroll */}
+          <div
+            ref={scrollRef}
+            role="list"
+            aria-label="Projects"
+            className="no-scrollbar flex gap-4 sm:gap-5 overflow-x-auto px-4 sm:px-6 lg:px-10 xl:px-14 cursor-grab active:cursor-grabbing select-none max-sm:snap-x max-sm:snap-mandatory"
+            style={{ paddingBottom: '4px', WebkitOverflowScrolling: 'touch' }}
+            onMouseDown={onMouseDown}
+            onMouseLeave={onMouseLeave}
+            onMouseUp={onMouseUp}
+            onMouseMove={onMouseMove}
+            onKeyDown={e => {
+              if (!scrollRef.current) return
+              if (e.key === 'ArrowLeft')  { e.preventDefault(); scrollRef.current.scrollLeft -= 320 }
+              if (e.key === 'ArrowRight') { e.preventDefault(); scrollRef.current.scrollLeft += 320 }
+            }}
+            tabIndex={0}
+          >
+            {PROJECTS.map(project => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
+            <div className="flex-shrink-0 w-4" aria-hidden="true" />
+          </div>
+        </motion.div>
       </div>
 
       {/* Lightbox */}

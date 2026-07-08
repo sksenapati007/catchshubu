@@ -133,7 +133,7 @@ export function Hero() {
                 display: 'flex',
                 alignItems: 'center',
                 overflow: 'hidden',
-                marginTop: 0,
+                marginTop: '-0.18em',
                 marginBottom: '1.25rem',
               }}
             >

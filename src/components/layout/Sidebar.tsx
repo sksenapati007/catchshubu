@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Home, LayoutGrid, Mail, User, Code2, Target, Sun, Moon } from 'lucide-react'
+import { Home, LayoutGrid, Mail, User, Code2, Briefcase, Target, Sun, Moon } from 'lucide-react'
 import { useTheme } from '@/context/ThemeContext'
 
 const NAV_ITEMS = [
@@ -7,11 +7,12 @@ const NAV_ITEMS = [
   { id: 'about',            icon: User,       label: 'About',            href: '#about',            mobile: true  },
   { id: 'projects',         icon: LayoutGrid, label: 'Projects',         href: '#projects',         mobile: true  },
   { id: 'personal-projects',icon: Code2,      label: 'Personal',         href: '#personal-projects',mobile: true  },
+  { id: 'experience',       icon: Briefcase,  label: 'Experience',       href: '#experience',       mobile: true  },
   { id: 'goals',            icon: Target,     label: 'Goals',            href: '#goals',            mobile: true  },
   { id: 'contact',          icon: Mail,       label: 'Contact',          href: '#contact',          mobile: true  },
 ]
 
-const SECTION_IDS = ['home', 'about', 'projects', 'personal-projects', 'goals', 'contact']
+const SECTION_IDS = ['home', 'about', 'projects', 'personal-projects', 'experience', 'goals', 'contact']
 const HANDWRITTEN = '"LiebeHeide", "Caveat", cursive'
 
 function NavItem({ item, active }: { item: typeof NAV_ITEMS[number]; active: string }) {
@@ -104,7 +105,7 @@ export function Sidebar() {
             userSelect: 'none' as const,
           }}
         >
-          CATCHSHUBU · ALWAYS SHIPPING · DUBAI, UAE · PRODUCT BUILDER © 2025
+          CATCHSHUBU · ALWAYS SHIPPING · PRODUCT BUILDER © 2025
         </p>
 
         {/* Theme toggle */}
