@@ -36,12 +36,15 @@ export function VoiceChat() {
   readAloudRef.current = readAloud
 
   const { supported: canSpeak, speak, cancel, unlock } = useSpeechOutput()
+  const stopMic = useRef<() => void>(() => {})
 
   const send = useCallback(async (raw: string) => {
     const question = raw.trim()
     if (!question || busyRef.current) return
     busyRef.current = true
     setBusy(true)
+    stopMic.current()
+    inputRef.current?.focus()
     setInput('')
     cancel()
     if (readAloudRef.current) unlock()
@@ -60,6 +63,7 @@ export function VoiceChat() {
     if (isFinal) void send(text)
   }, [send])
   const mic = useSpeechInput(onSpeech)
+  stopMic.current = mic.stop
 
   useEffect(() => () => request.current?.abort(), [])
   useEffect(() => { if (open) inputRef.current?.focus() }, [open])
@@ -80,13 +84,13 @@ export function VoiceChat() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
-    mic.stop()
     void send(input)
   }
 
   const toggleMic = () => {
     if (mic.listening) return mic.stop()
     cancel()
+    if (readAloud) unlock()
     mic.start()
   }
 
@@ -98,7 +102,7 @@ export function VoiceChat() {
           role="dialog"
           aria-labelledby="voice-chat-title"
           onKeyDown={onKeyDown}
-          className="fixed bottom-[136px] right-4 z-[60] flex max-h-[min(480px,calc(100dvh-160px))] w-[min(340px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-[var(--c-muted)] bg-[var(--c-surface)] text-[var(--c-text-1)] shadow-2xl lg:bottom-[92px] lg:right-6 lg:max-h-[min(480px,calc(100dvh-116px))]"
+          className="fixed bottom-[136px] right-4 z-[60] flex max-h-[min(480px,calc(100dvh-160px))] w-[min(340px,calc(100vw-32px))] flex-col overflow-y-auto rounded-2xl border border-[var(--c-muted)] bg-[var(--c-surface)] text-[var(--c-text-1)] shadow-2xl lg:bottom-[92px] lg:right-6 lg:max-h-[min(480px,calc(100dvh-116px))] [@media(max-height:500px)_and_(min-width:480px)]:bottom-2 [@media(max-height:500px)_and_(min-width:480px)]:right-24 [@media(max-height:500px)_and_(min-width:480px)]:max-h-[calc(100dvh-16px)]"
         >
           <div className="flex items-center gap-2 border-b border-[var(--c-muted)] py-2 pl-4 pr-2">
             <h2 id="voice-chat-title" className="flex-1 text-base">Ask about Shubu</h2>
@@ -124,7 +128,7 @@ export function VoiceChat() {
             aria-label="Conversation"
             aria-live="polite"
             tabIndex={0}
-            className="flex min-h-[120px] flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-3 text-sm leading-relaxed"
+            className="flex min-h-[72px] flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-3 text-sm leading-relaxed"
           >
             {messages.length === 0 && (
               <>
