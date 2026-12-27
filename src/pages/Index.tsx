@@ -11,6 +11,8 @@ import { CustomCursor } from "@/components/ui/CustomCursor"
 import { PageSpotlight } from "@/components/ui/PageSpotlight"
 import { MusicPlayer } from "@/components/ui/MusicPlayer"
 import { PageLoader } from "@/components/ui/PageLoader"
+import { VoiceChat } from "@/components/chat/VoiceChat"
+import { FEATURES } from "@/config/features"
 
 const Index = () => {
   return (
@@ -19,7 +21,7 @@ const Index = () => {
       <div className="grain" aria-hidden="true" />
       <PageSpotlight />
       <CustomCursor />
-      <MusicPlayer />
+      {FEATURES.musicPlayer && <MusicPlayer />}
       {/* Skip to content */}
       <a
         href="#main-content"
@@ -44,6 +46,8 @@ const Index = () => {
       <div className="lg:pl-[52px]">
         <Footer />
       </div>
+
+      {!FEATURES.musicPlayer && <VoiceChat />}
     </div>
   )
 }

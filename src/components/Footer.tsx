@@ -2,7 +2,7 @@ import { ArrowUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 // Fixed scroll-to-top — shown only when near the bottom of the page,
-// positioned above the music player (bottom: 24 + 56 + 16 = 96px).
+// positioned above the corner button (chat or music player).
 function ScrollToTop() {
   const [visible, setVisible] = useState(false)
 
@@ -21,9 +21,9 @@ function ScrollToTop() {
     <a
       href="#home"
       aria-label="Scroll to top"
+      className="bottom-[140px] lg:bottom-24"
       style={{
         position: 'fixed',
-        bottom: '96px',
         right: '26px',
         zIndex: 55,
         display: 'flex',
