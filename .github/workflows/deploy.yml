@@ -23,6 +23,9 @@ jobs:
 
       - name: Build project
         run: npm run build
+        env:
+          # Set as a repository variable. Empty means prewritten answers only.
+          VITE_CHAT_API_URL: ${{ vars.VITE_CHAT_API_URL }}
 
       - name: Upload production-ready build files
         uses: actions/upload-artifact@v4
@@ -54,4 +57,4 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
-          cname: catchshubu.dev
+          cname: portfolio.catchshubu.dev
