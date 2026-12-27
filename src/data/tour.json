@@ -1,0 +1,9 @@
+[
+  { "id": "home", "title": "Welcome", "text": "Hello, I'm Shubhendu, though most people call me Shubu. This is a short tour of my work. Pause or skip whenever you like." },
+  { "id": "about", "title": "About me", "text": "I'm a senior full stack engineer with a product mindset, based in Dubai, with over six years across fintech, iGaming and smart TV." },
+  { "id": "projects", "title": "Featured work", "text": "At Cakewalk I've integrated more than five payment gateways, on a platform handling ten thousand to a hundred thousand transactions a day. I also cut query latency by about eighty percent on tables with millions of records." },
+  { "id": "personal-projects", "title": "Side projects", "text": "Outside work I build things I want to use, like a diet tracker, a farm planner and a Scrum training app." },
+  { "id": "experience", "title": "Experience", "text": "I've been at Cakewalk since 2021. Before that I worked on the Sony LIV TV app, managed projects at ODKART, and built Flutter apps at Higgle." },
+  { "id": "goals", "title": "Goals", "text": "I care about building with the product in mind, systems that stay reliable as they grow, and helping a team lead technically. I'm open to global opportunities." },
+  { "id": "contact", "title": "Contact", "text": "Thanks for visiting. If something here fits what you're building, email me. I'd be glad to talk." }
+]
