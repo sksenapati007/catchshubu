@@ -117,7 +117,7 @@ export function VoiceChat() {
           className="fixed bottom-[136px] right-4 z-[60] flex max-h-[min(480px,calc(100dvh-160px))] w-[min(340px,calc(100vw-32px))] flex-col overflow-y-auto rounded-2xl border border-[var(--c-muted)] bg-[var(--c-surface)] text-[var(--c-text-1)] shadow-2xl lg:bottom-[92px] lg:right-6 lg:max-h-[min(480px,calc(100dvh-116px))] [@media(max-height:500px)_and_(min-width:480px)]:bottom-2 [@media(max-height:500px)_and_(min-width:480px)]:right-24 [@media(max-height:500px)_and_(min-width:480px)]:max-h-[calc(100dvh-16px)]"
         >
           <div className="flex items-center gap-2 border-b border-[var(--c-muted)] py-2 pl-4 pr-2">
-            <h2 id="voice-chat-title" className="flex-1 text-base">Ask about Shubu</h2>
+            <h2 id="voice-chat-title" className="flex-1 text-[1rem]">Ask about Shubu</h2>
             {canSpeak && (
               <button
                 type="button"
@@ -191,7 +191,7 @@ export function VoiceChat() {
                 maxLength={300}
                 autoComplete="off"
                 placeholder={mic.listening ? 'Listening…' : 'Your question'}
-                className="h-11 min-w-0 flex-1 rounded-full border border-[var(--c-text-3)] bg-[var(--c-base)] px-4 text-base placeholder:text-[var(--c-text-3)] sm:text-sm"
+                className="h-11 min-w-0 flex-1 rounded-full border border-[var(--c-text-3)] bg-[var(--c-base)] px-4 text-[1rem] placeholder:text-[var(--c-text-3)] sm:text-sm"
               />
               {mic.supported && (
                 <button
