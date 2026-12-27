@@ -26,6 +26,7 @@ jobs:
         env:
           # Set as a repository variable. Empty means prewritten answers only.
           VITE_CHAT_API_URL: ${{ vars.VITE_CHAT_API_URL }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
 
       - name: Upload production-ready build files
         uses: actions/upload-artifact@v4
