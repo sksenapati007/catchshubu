@@ -3,6 +3,7 @@ import { MetricStrip } from '@/components/ui/MetricStrip'
 import { TerminalCard } from '@/components/ui/TerminalCard'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
 
 function PhotoCollage() {
   const size = 'clamp(140px, 16vw, 200px)'
@@ -91,6 +92,7 @@ const container = {
 const HS = 'clamp(34px, 4.8vw, 62px)'
 
 export function Hero() {
+  const { pathname } = useLocation()
   const reduced = useReducedMotion()
 
   const motionProps = reduced
@@ -150,6 +152,18 @@ export function Hero() {
               — and product ones have technical costs. I've spent enough time in that
               space to feel comfortable there, though there's always more to figure out.
             </motion.p>
+
+            {pathname === '/' && (
+              <motion.div {...itemProps} className="mb-8">
+                <Link
+                  to="/tour"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-medium"
+                  style={{ background: 'var(--c-accent)', color: 'var(--c-base)' }}
+                >
+                  Take the guided tour <span aria-hidden="true">→</span>
+                </Link>
+              </motion.div>
+            )}
 
             <motion.div {...itemProps}>
               <MetricStrip />
