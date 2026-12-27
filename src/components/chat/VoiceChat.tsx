@@ -2,6 +2,7 @@ import { FormEvent, KeyboardEvent, useCallback, useEffect, useRef, useState } fr
 import { MessageCircle, Mic, Send, Square, Volume2, VolumeX, X } from 'lucide-react'
 import { useSpeechInput, useSpeechOutput } from '@/hooks/useSpeech'
 import { askQuestion, ChatReply } from '@/lib/chatApi'
+import { loadTurnstile } from '@/lib/turnstile'
 import { SUGGESTED_QUESTIONS } from '@/data/chatFallback'
 import { cn } from '@/lib/utils'
 
@@ -29,6 +30,8 @@ export function VoiceChat() {
   const nextId = useRef(0)
   const busyRef = useRef(false)
   const request = useRef<AbortController>()
+  const checkRef = useRef<HTMLDivElement>(null)
+  const check = useRef<AbortController>()
   // Read when an answer arrives, which can be long after the question was sent.
   const openRef = useRef(open)
   const readAloudRef = useRef(readAloud)
@@ -50,7 +53,11 @@ export function VoiceChat() {
     if (readAloudRef.current) unlock()
     setMessages(m => [...m, { id: nextId.current++, from: 'visitor', text: question }])
     request.current = new AbortController()
-    const { answer, source } = await askQuestion(question, request.current.signal)
+    check.current = new AbortController()
+    const { answer, source } = await askQuestion(question, request.current.signal, {
+      container: checkRef.current,
+      signal: check.current.signal,
+    })
     if (request.current.signal.aborted) return
     setMessages(m => [...m, { id: nextId.current++, from: 'bot', text: answer, source }])
     busyRef.current = false
@@ -66,7 +73,11 @@ export function VoiceChat() {
   stopMic.current = mic.stop
 
   useEffect(() => () => request.current?.abort(), [])
-  useEffect(() => { if (open) inputRef.current?.focus() }, [open])
+  useEffect(() => {
+    if (!open) return
+    inputRef.current?.focus()
+    void loadTurnstile()
+  }, [open])
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight })
   }, [messages, busy, open])
@@ -74,6 +85,7 @@ export function VoiceChat() {
   const close = () => {
     mic.stop()
     cancel()
+    check.current?.abort()
     setOpen(false)
     toggleRef.current?.focus()
   }
@@ -164,6 +176,8 @@ export function VoiceChat() {
             ))}
             {busy && <p className="text-[var(--c-text-3)]">Thinking…</p>}
           </div>
+
+          <div ref={checkRef} className="flex justify-center" />
 
           <form onSubmit={onSubmit} className="border-t border-[var(--c-muted)] p-2">
             {mic.error && <p role="alert" className="px-1 pb-2 text-xs">{mic.error}</p>}
